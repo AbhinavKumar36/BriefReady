@@ -19,6 +19,10 @@ Open `http://localhost:5173`. The dev command starts FastAPI on port `8000` and 
 
 The API health check is at `http://localhost:8000/api/health`, and interactive API docs are at `http://localhost:8000/docs`.
 
+## GitHub Pages demo
+
+The `main` branch deploys to GitHub Pages through the workflow in `.github/workflows/pages.yml`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The published version is a static demo: projects and edits are stored in that browser's local storage, are not shared between visitors, and analysis uses local rules. The FastAPI service and Gemini integration are available only when running the app with `npm run dev`.
+
 ### Optional Gemini analysis
 
 Copy `.env.example` to `.env`, add your Google AI Studio key to `GEMINI_API_KEY`, and restart the dev server. The key is read only by FastAPI and is never exposed to the browser. `GEMINI_MODEL` defaults to `gemini-3.8-flash` and can be changed in `.env`. With no key, the app uses the seeded portal analysis and rule-based analysis for other requests. When enabled, project request text is sent to the Gemini API; use sample or non-sensitive text for a public judging workspace. Gemini analysis is capped at 30 calls per minute per API process to reduce accidental key usage.

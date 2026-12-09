@@ -27,5 +27,5 @@ function JudgeAccess({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return <BrowserRouter><JudgeAccess><ProjectProvider><ScrollToTop /><Routes><Route element={<Layout />}><Route index element={<Dashboard />} /><Route path="request" element={<RequestInput />} /><Route path="analysis" element={<Analysis />} /><Route path="brief" element={<BriefEditor />} /><Route path="deliverables" element={<Deliverables />} /><Route path="questions" element={<Questions />} /><Route path="*" element={<NotFound />} /></Route></Routes></ProjectProvider></JudgeAccess></BrowserRouter>
+  return <BrowserRouter basename={import.meta.env.BASE_URL}><JudgeAccess><ProjectProvider><ScrollToTop /><Routes><Route element={<Layout />}><Route index element={<Dashboard />} /><Route path="request" element={<RequestInput />} /><Route path="analysis" element={<Analysis />} /><Route path="brief" element={<BriefEditor />} /><Route path="deliverables" element={<Deliverables />} /><Route path="questions" element={<Questions />} /><Route path="*" element={<NotFound />} /></Route></Routes></ProjectProvider></JudgeAccess></BrowserRouter>
 }

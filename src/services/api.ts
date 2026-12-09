@@ -1,6 +1,21 @@
 import type { Project, SampleTemplate } from '../types'
+import { createDemoApi } from './demoApi'
+
+export interface Api {
+  health: () => Promise<{ status: string; database: string }>
+  config: () => Promise<{ analysisProvider: 'gemini' | 'rules'; geminiConfigured: boolean; geminiModel: string | null; judgeAccess: 'mock' }>
+  templates: () => Promise<SampleTemplate[]>
+  projects: () => Promise<Project[]>
+  createProject: (project: Pick<Project, 'title' | 'client' | 'request' | 'accent'>) => Promise<Project>
+  updateProject: (id: string, project: Partial<Project>) => Promise<Project>
+  deleteProject: (id: string) => Promise<void>
+  duplicateProject: (id: string) => Promise<Project>
+  analyse: (id: string) => Promise<Project>
+  reset: () => Promise<Project[]>
+}
 
 const API = '/api'
+export const isStaticDemo = import.meta.env.VITE_STATIC_DEMO === 'true'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
@@ -21,7 +36,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export const api = {
+const serverApi: Api = {
   health: () => request<{ status: string; database: string }>('/health'),
   config: () => request<{ analysisProvider: 'gemini' | 'rules'; geminiConfigured: boolean; geminiModel: string | null; judgeAccess: 'mock' }>('/config'),
   templates: () => request<SampleTemplate[]>('/templates'),
@@ -33,3 +48,5 @@ export const api = {
   analyse: (id: string) => request<Project>(`/projects/${encodeURIComponent(id)}/analyse`, { method: 'POST' }),
   reset: () => request<Project[]>('/reset', { method: 'POST' }),
 }
+
+export const api = isStaticDemo ? createDemoApi() : serverApi

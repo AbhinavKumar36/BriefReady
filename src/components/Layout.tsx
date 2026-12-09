@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Check, CheckCircle2, ChevronDown, ChevronsUpDown, CircleHelp, CloudCheck, FileText, FolderOpen, Layers, LayoutDashboard, Menu, MessageCircleQuestion, Search, X } from 'lucide-react'
 import { useProjects } from '../context/ProjectContext'
 import { UIProvider, useAppShell } from '../context/UIContext'
+import { isStaticDemo } from '../services/api'
 import { Logo } from './Logo'
 import { IconButton, ToastViewport } from './ui'
 import { CommandPalette, GuideModal, NewBriefModal, WorkspaceModal } from './AppModals'
@@ -50,10 +51,11 @@ function Shell() {
     <div className="main-area">
       <header className="topbar">
         <div className="flex min-w-0 items-center gap-3"><IconButton label="Open navigation" className="lg:hidden" onClick={() => setSidebarOpen(true)}><Menu size={20} /></IconButton><div className="breadcrumb"><FolderOpen size={15} aria-hidden /><span className="truncate font-medium text-navy">{pageNames[location.pathname] ?? 'BriefReady'}</span></div></div>
-        <div className="flex items-center gap-2 sm:gap-4"><span className="saved-indicator" title={storageAvailable ? 'Changes are saved in the SQLite database' : 'Database connection unavailable'}><CloudCheck size={15} aria-hidden /><span className="hidden xl:inline">{storageAvailable ? 'Database connected' : 'Not connected'}</span></span><span className="topbar-divider hidden sm:block" /><button type="button" className="search-trigger" onClick={() => openModal('command')} aria-label="Search pages and briefs"><Search size={16} aria-hidden /><span className="hidden md:inline">Search anything…</span><kbd className="hidden md:inline">⌘ K</kbd></button><button type="button" className="topbar-avatar" aria-label="Open workspace settings" onClick={() => openModal('workspace')}>BR</button></div>
+        <div className="flex items-center gap-2 sm:gap-4"><span className="saved-indicator" title={isStaticDemo ? 'Changes are saved in this browser only' : storageAvailable ? 'Changes are saved in the SQLite database' : 'Database connection unavailable'}><CloudCheck size={15} aria-hidden /><span className="hidden xl:inline">{isStaticDemo ? 'Browser storage' : storageAvailable ? 'Database connected' : 'Not connected'}</span></span><span className="topbar-divider hidden sm:block" /><button type="button" className="search-trigger" onClick={() => openModal('command')} aria-label="Search pages and briefs"><Search size={16} aria-hidden /><span className="hidden md:inline">Search anything…</span><kbd className="hidden md:inline">⌘ K</kbd></button><button type="button" className="topbar-avatar" aria-label="Open workspace settings" onClick={() => openModal('workspace')}>BR</button></div>
       </header>
+      {isStaticDemo && <div className="border-b border-[#e7e2d5] bg-[#fbf6e8] px-5 py-2 text-center text-xs text-[#705823]" role="status">Public demo mode · changes are saved in this browser only and are not shared.</div>}
       <main id="main-content" className="page-content" tabIndex={-1}><Outlet /></main>
-      <footer className="app-footer"><span>BriefReady · A clearer start to every project.</span><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{geminiConfigured ? 'SQLite workspace · Requests sent to Gemini for analysis' : 'SQLite-backed workspace · Analysis stays on this server'}</span></footer>
+      <footer className="app-footer"><span>BriefReady · A clearer start to every project.</span><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{isStaticDemo ? 'Sample workspace · data stays in this browser' : geminiConfigured ? 'SQLite workspace · Requests sent to Gemini for analysis' : 'SQLite-backed workspace · Analysis stays on this server'}</span></footer>
     </div>
     <NewBriefModal /><GuideModal /><WorkspaceModal /><CommandPalette /><ToastViewport />
   </div>
