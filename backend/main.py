@@ -140,7 +140,13 @@ def init_db() -> None:
                 project("Marketing website","Forma",TEMPLATES[1]["request"],"Draft","blue",26),
                 project("Brand refresh","Fieldnotes",TEMPLATES[3]["request"],"Draft","green",52),
             ]
+            seeds[0]["analysisProvider"] = "seeded"
             db.executemany("INSERT INTO projects VALUES (?, ?, ?, ?, ?)", [(p["id"],p["title"],p["client"],p["updatedAt"],json.dumps(p,ensure_ascii=False)) for p in seeds])
+        for row in db.execute("SELECT id, document FROM projects").fetchall():
+            value = json.loads(row["document"])
+            if not value.get("analysisProvider") and value.get("request") == PORTAL_REQUEST and value.get("requirements"):
+                value["analysisProvider"] = "seeded"
+                db.execute("UPDATE projects SET document=? WHERE id=?", (json.dumps(value,ensure_ascii=False),row["id"]))
 
 def project_list() -> list[dict[str, Any]]:
     with open_db() as db:
@@ -218,7 +224,7 @@ def create_project(body: dict[str, Any]):
 @app.put("/api/projects/{project_id}")
 def update_project(project_id: str, body: dict[str, Any]):
     current = get_project(project_id)
-    for key in ("title","client","request","status","accent","requirements","sections","deliverables","questions"):
+    for key in ("title","client","request","status","accent","requirements","sections","deliverables","questions","analysisProvider"):
         if key in body:
             current[key] = body[key]
     if len(str(current.get("title", "")).strip()) < 2:

@@ -8,6 +8,7 @@ import { uid } from '../services/id'
 import { Badge, Button, EmptyState, Field, FilterTabs, Modal, PageHeader, Select, TextArea } from '../components/ui'
 import { HighlightedText } from '../components/HighlightedText'
 import { RequirementCard } from '../components/RequirementCard'
+import { analysisSource } from '../services/format'
 
 type Filter = 'all' | Classification
 const categories: RequirementCategory[] = ['Scope', 'Functionality', 'Timeline', 'Responsibilities', 'Audience', 'Design', 'Budget', 'Quality']
@@ -43,7 +44,7 @@ function RequirementModal({ open, onClose, requirement, onSave }: { open: boolea
 }
 
 export function Analysis() {
-  const { project, updateProject, toast } = useProjects()
+  const { project, updateProject, toast, geminiModel } = useProjects()
   const { openNewBrief } = useAppShell()
   const navigate = useNavigate()
   const [filter, setFilter] = useState<Filter>('all')
@@ -68,8 +69,9 @@ export function Analysis() {
     { id: 'unclear' as const, label: 'Unclear', text: 'Needs a little more detail', Icon: AlertCircle, bg: '#fdf6e7', color: '#a57a28' },
     { id: 'missing' as const, label: 'Missing', text: 'Decisions still to make', Icon: Info, bg: '#f0ecfb', color: '#6d5bd0' },
   ]
+  const source = analysisSource(project.analysisProvider, geminiModel)
   return <>
-    <PageHeader eyebrow={project.client} title="Analysis workspace" description={`Find the signal in “${project.title}”. Select a finding to see its source in the original request.`} actions={<><Button onClick={() => navigate('/request')}><Pencil size={15} />Edit request</Button><Button variant="primary" onClick={() => navigate('/brief')} disabled={!requirements.length}>Open project brief<ArrowRight size={15} /></Button></>} />
+    <PageHeader eyebrow={project.client} title="Analysis workspace" description={`Find the signal in “${project.title}”. Select a finding to see its source in the original request.`} actions={<><Badge tone={source.tone}>{source.label}</Badge><Button onClick={() => navigate('/request')}><Pencil size={15} />Edit request</Button><Button variant="primary" onClick={() => navigate('/brief')} disabled={!requirements.length}>Open project brief<ArrowRight size={15} /></Button></>} />
     {!requirements.length ? <div className="card"><EmptyState icon={ScanText} title="The request is waiting to be reviewed" description="Analyse the request to separate confirmed requirements, unclear details, and missing decisions." action={<Button variant="primary" onClick={() => navigate('/request')}>Go to request input<ArrowRight size={15} /></Button>} /></div> : <>
       <div className="analysis-summary">{summary.map(({ id, label, text, Icon, bg, color }) => <button key={id} type="button" className={`summary-card ${filter === id ? 'active' : ''}`} onClick={() => setFilter(filter === id ? 'all' : id)} aria-pressed={filter === id}><span className="summary-icon" style={{ background: bg, color }}><Icon size={18} aria-hidden /></span><span><span className="block font-display text-xl font-extrabold text-navy">{counts[id]} <span className="text-[13px] font-semibold text-muted">{label}</span></span><span className="mt-0.5 block text-[11px] text-muted">{text}</span></span></button>)}</div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><FilterTabs label="Filter findings" value={filter} onChange={setFilter} options={[{ id: 'all', label: 'All findings', count: requirements.length }, { id: 'confirmed', label: 'Confirmed', count: counts.confirmed }, { id: 'unclear', label: 'Unclear', count: counts.unclear }, { id: 'missing', label: 'Missing', count: counts.missing }]} /><Button size="sm" onClick={() => { setEditing(null); setModalOpen(true) }}><Plus size={14} />Add requirement</Button></div>

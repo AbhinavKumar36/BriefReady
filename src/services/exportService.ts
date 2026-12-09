@@ -2,7 +2,8 @@ import type { ClarificationQuestion, Project } from '../types'
 import { briefMeta, TBC } from '../data/brief'
 
 export function briefToMarkdown(project: Project): string {
-  const lines = [`# ${project.title}`, '', `Client: ${project.client || TBC}`, '', '> Draft brief. “To be confirmed” fields are unresolved, not agreed requirements.', '']
+  const source = project.analysisProvider === 'gemini' ? 'Gemini' : project.analysisProvider === 'rules' ? 'Rules fallback (server)' : project.analysisProvider === 'seeded' ? 'Seeded sample analysis' : 'Not analysed for this request'
+  const lines = [`# ${project.title}`, '', `Client: ${project.client || TBC}`, `Analysis source: ${source}`, '', '> Draft brief. “To be confirmed” fields are unresolved, not agreed requirements.', '']
   briefMeta.forEach(({ key, title }) => {
     lines.push(`## ${title}`, '')
     const items = project.sections[key].length ? project.sections[key] : [TBC]

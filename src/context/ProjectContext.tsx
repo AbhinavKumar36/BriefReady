@@ -17,7 +17,7 @@ interface ProjectContextValue {
   updateProject: (id: string, patch: Partial<Project>) => void
   deleteProject: (id: string) => Promise<void>
   duplicateProject: (id: string) => Promise<Project | undefined>
-  analyse: (id: string) => Promise<void>
+  analyse: (id: string) => Promise<Project>
   clearRequest: (id: string) => void
   replaceSections: (id: string, sections: BriefSections) => void
   resetDemo: () => Promise<void>
@@ -138,8 +138,9 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     const next = projectRef.current.map(item => item.id === id ? result : item)
     projectRef.current = next
     setProjects(next)
+    return result
   }, [persist])
-  const clearRequest = useCallback((id: string) => updateProject(id, { request: '', requirements: [], sections: emptyBrief(), questions: [], status: 'Draft' }), [updateProject])
+  const clearRequest = useCallback((id: string) => updateProject(id, { request: '', requirements: [], sections: emptyBrief(), questions: [], status: 'Draft', analysisProvider: null }), [updateProject])
   const replaceSections = useCallback((id: string, sections: BriefSections) => updateProject(id, { sections }), [updateProject])
   const resetDemo = useCallback(async () => {
     await Promise.all(projectRef.current.map(item => persist(item.id)))

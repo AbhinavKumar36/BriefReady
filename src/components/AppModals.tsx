@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Check, CheckCircle2, Database, FileText, FolderOpen, Keyboard, Layers, MessageCircleQuestion, Plus, RotateCcw, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, CheckCircle2, Database, FileText, FolderOpen, Keyboard, Layers, MessageCircleQuestion, Plus, RotateCcw, Search, ShieldCheck } from 'lucide-react'
 import { useProjects } from '../context/ProjectContext'
 import { useAppShell } from '../context/UIContext'
 import { relativeTime } from '../services/format'
@@ -54,7 +54,6 @@ export function GuideModal() {
   ]
   return <Modal open={modal === 'guide'} onClose={closeModal} title="A clearer start, in four steps" description="BriefReady helps you turn a rough request into a conversation-ready brief." wide>
     <div className="grid gap-4 sm:grid-cols-2">{steps.map(({ icon: Icon, title, text }, index) => <div key={title} className="guide-step"><span className="step-number">0{index + 1}</span><Icon size={20} className="text-accent" aria-hidden /><h3 className="mt-3 font-display text-sm font-bold text-navy">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{text}</p></div>)}</div>
-    <div className="note-box mt-5"><Sparkles size={16} aria-hidden /><p><strong>Rule-based analysis, not live AI.</strong> The sample portal uses seeded findings. Other requests use server-side keyword and sentence rules. Review every finding before treating it as agreed.</p></div>
     <div className="modal-actions"><Button onClick={closeModal}>Got it</Button><Button variant="primary" onClick={() => { closeModal(); openNewBrief('portal') }}>Try the sample<ArrowRight size={16} /></Button></div>
   </Modal>
 }

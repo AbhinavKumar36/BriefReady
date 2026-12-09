@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, CheckCircle2, ChevronDown, ChevronsUpDown, CircleH
 import { useProjects } from '../context/ProjectContext'
 import { UIProvider, useAppShell } from '../context/UIContext'
 import { Logo } from './Logo'
-import { Badge, IconButton, ToastViewport } from './ui'
+import { IconButton, ToastViewport } from './ui'
 import { CommandPalette, GuideModal, NewBriefModal, WorkspaceModal } from './AppModals'
 
 const pageNames: Record<string, string> = { '/': 'Overview', '/request': 'Request input', '/analysis': 'Analysis workspace', '/brief': 'Project brief', '/deliverables': 'Deliverables', '/questions': 'Clarification questions' }
@@ -49,8 +49,8 @@ function Shell() {
     </aside>
     <div className="main-area">
       <header className="topbar">
-        <div className="flex min-w-0 items-center gap-3"><IconButton label="Open navigation" className="lg:hidden" onClick={() => setSidebarOpen(true)}><Menu size={20} /></IconButton><div className="breadcrumb"><FolderOpen size={15} aria-hidden /><span className="hidden sm:inline">Workspace</span><span className="hidden sm:inline text-faint">/</span><span className="truncate font-medium text-navy">{pageNames[location.pathname] ?? 'BriefReady'}</span></div></div>
-        <div className="flex items-center gap-2 sm:gap-4"><span className="saved-indicator" title={storageAvailable ? 'Changes are saved in the SQLite database' : 'Database connection unavailable'}><CloudCheck size={15} aria-hidden /><span className="hidden xl:inline">{storageAvailable ? 'Database connected' : 'Not connected'}</span></span><span className="topbar-divider hidden sm:block" /><button type="button" className="search-trigger" onClick={() => openModal('command')} aria-label="Search pages and briefs"><Search size={16} aria-hidden /><span className="hidden md:inline">Search anything…</span><kbd className="hidden md:inline">⌘ K</kbd></button><Badge tone="violet" className="hidden sm:inline-flex">MVP</Badge><button type="button" className="topbar-avatar" aria-label="Open workspace settings" onClick={() => openModal('workspace')}>BR</button></div>
+        <div className="flex min-w-0 items-center gap-3"><IconButton label="Open navigation" className="lg:hidden" onClick={() => setSidebarOpen(true)}><Menu size={20} /></IconButton><div className="breadcrumb"><FolderOpen size={15} aria-hidden /><span className="truncate font-medium text-navy">{pageNames[location.pathname] ?? 'BriefReady'}</span></div></div>
+        <div className="flex items-center gap-2 sm:gap-4"><span className="saved-indicator" title={storageAvailable ? 'Changes are saved in the SQLite database' : 'Database connection unavailable'}><CloudCheck size={15} aria-hidden /><span className="hidden xl:inline">{storageAvailable ? 'Database connected' : 'Not connected'}</span></span><span className="topbar-divider hidden sm:block" /><button type="button" className="search-trigger" onClick={() => openModal('command')} aria-label="Search pages and briefs"><Search size={16} aria-hidden /><span className="hidden md:inline">Search anything…</span><kbd className="hidden md:inline">⌘ K</kbd></button><button type="button" className="topbar-avatar" aria-label="Open workspace settings" onClick={() => openModal('workspace')}>BR</button></div>
       </header>
       <main id="main-content" className="page-content" tabIndex={-1}><Outlet /></main>
       <footer className="app-footer"><span>BriefReady · A clearer start to every project.</span><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{geminiConfigured ? 'SQLite workspace · Requests sent to Gemini for analysis' : 'SQLite-backed workspace · Analysis stays on this server'}</span></footer>

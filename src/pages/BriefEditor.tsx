@@ -7,10 +7,11 @@ import { briefMeta, isUnresolved, TBC } from '../data/brief'
 import type { BriefKey } from '../types'
 import { syncBriefWithConfirmed } from '../services/briefService'
 import { briefToMarkdown, copyText, downloadText, slugify } from '../services/exportService'
+import { analysisSource } from '../services/format'
 import { Badge, Button, ConfirmModal, EmptyState, Field, IconButton, Modal, PageHeader, TextArea, TextInput } from '../components/ui'
 
 export function BriefEditor() {
-  const { project, updateProject, replaceSections, toast } = useProjects()
+  const { project, updateProject, replaceSections, toast, geminiModel } = useProjects()
   const { openNewBrief } = useAppShell()
   const navigate = useNavigate()
   const [mode, setMode] = useState<'edit' | 'preview'>('edit')
@@ -22,6 +23,7 @@ export function BriefEditor() {
   const [client, setClient] = useState('')
   if (!project) return <><PageHeader title="Project brief" /><div className="card"><EmptyState icon={FileText} title="No active brief" description="Create a brief to start shaping a shared understanding." action={<Button variant="primary" onClick={() => openNewBrief()}>New project brief</Button>} /></div></>
   const unresolved = briefMeta.filter(({ key }) => isUnresolved(project.sections[key])).length
+  const source = analysisSource(project.analysisProvider, geminiModel)
   const startEdit = (key: BriefKey) => { setEditingKey(key); setDraft(project.sections[key].join('\n')); setMode('edit') }
   const saveSection = (key: BriefKey) => {
     const items = draft.split('\n').map(line => line.trim()).filter(Boolean)
@@ -37,7 +39,7 @@ export function BriefEditor() {
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div className="filter-tabs" role="group" aria-label="Document mode"><button type="button" className={`filter-tab ${mode === 'edit' ? 'active' : ''}`} aria-pressed={mode === 'edit'} onClick={() => setMode('edit')}><Pencil size={13} />Edit document</button><button type="button" className={`filter-tab ${mode === 'preview' ? 'active' : ''}`} aria-pressed={mode === 'preview'} onClick={() => { setMode('preview'); setEditingKey(null) }}><FileText size={13} />Preview</button></div><div className="flex items-center gap-2"><Badge tone={unresolved ? 'amber' : 'green'}>{unresolved ? `${unresolved} section${unresolved === 1 ? '' : 's'} to be confirmed` : 'All sections drafted'}</Badge><Button size="sm" variant="ghost" onClick={() => setConfirmSync(true)} disabled={!project.requirements.length}><RefreshCw size={13} />Sync confirmed</Button></div></div>
     <div className="brief-layout">
       <article className="card brief-document">
-        <header className="brief-doc-head"><div className="flex items-start justify-between gap-3"><Badge tone="violet"><FileText size={11} />Project brief · Draft</Badge>{mode === 'edit' && <IconButton label="Edit brief title and client" onClick={openRename}><Pencil size={15} /></IconButton>}</div><h2 className="mt-4 font-display text-[27px] font-extrabold tracking-[-.8px] text-navy">{project.title}</h2><p className="mt-1.5 text-sm text-muted">Prepared for {project.client || TBC}</p><p className="mt-4 text-[11.5px] leading-6 text-faint">“To be confirmed” means the decision is still open. It is not an assumption, a default, or an agreed requirement.</p></header>
+        <header className="brief-doc-head"><div className="flex flex-wrap items-start justify-between gap-3"><div className="flex flex-wrap gap-2"><Badge tone="violet"><FileText size={11} />Project brief · Draft</Badge><Badge tone={source.tone}>Analysis source: {source.label}</Badge></div>{mode === 'edit' && <IconButton label="Edit brief title and client" onClick={openRename}><Pencil size={15} /></IconButton>}</div><h2 className="mt-4 font-display text-[27px] font-extrabold tracking-[-.8px] text-navy">{project.title}</h2><p className="mt-1.5 text-sm text-muted">Prepared for {project.client || TBC}</p><p className="mt-4 text-[11.5px] leading-6 text-faint">“To be confirmed” means the decision is still open. It is not an assumption, a default, or an agreed requirement.</p></header>
         {briefMeta.map(({ key, title: sectionTitle, description }, index) => {
           const items = project.sections[key].length ? project.sections[key] : [TBC]
           const open = isUnresolved(items)

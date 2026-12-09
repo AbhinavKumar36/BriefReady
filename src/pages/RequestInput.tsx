@@ -30,8 +30,9 @@ export function RequestInput() {
     if (!validate() || analysing) return
     setAnalysing(true)
     try {
-      await analyse(project.id)
-      toast(`${geminiConfigured ? 'Gemini' : request === portalRequest ? 'Seeded sample' : 'Rule-based'} analysis is ready. Review the findings before sharing.`)
+      const result = await analyse(project.id)
+      const source = result.analysisProvider === 'gemini' ? 'Gemini' : result.analysisProvider === 'seeded' ? 'Seeded sample' : 'Rules fallback'
+      toast(`${source} analysis is ready. Review the findings before sharing.`)
       navigate('/analysis')
     } catch (analysisError) {
       setError(analysisError instanceof Error ? analysisError.message : 'The request could not be analysed. Please try again.')
@@ -40,17 +41,17 @@ export function RequestInput() {
   }
   const loadSample = () => {
     if (!portalRequest) { setError('Sample template is unavailable. Refresh the workspace and try again.'); return }
-    updateProject(project.id, { request: portalRequest, requirements: [], sections: emptyBrief(), questions: [], status: 'Draft' })
+    updateProject(project.id, { request: portalRequest, requirements: [], sections: emptyBrief(), questions: [], status: 'Draft', analysisProvider: null })
     setError('')
     toast('Sample request loaded. Analyse it when you’re ready.')
   }
   return <>
-    <PageHeader eyebrow={project.client} title="Start with the original ask" description="Paste the request in your client’s words. We’ll keep the source intact while you find the structure." actions={<Badge tone="violet"><Sparkles size={12} />{geminiConfigured ? `Gemini · ${geminiModel}` : 'Seeded + rules'}</Badge>} />
+    <PageHeader eyebrow={project.client} title="Start with the original ask" description="Paste the request in your client’s words. We’ll keep the source intact while you find the structure." actions={<Badge tone="violet"><Sparkles size={12} />{geminiConfigured ? `Gemini enabled · ${geminiModel}` : 'Rules fallback enabled'}</Badge>} />
     <div className="request-layout">
       <section className="card card-pad">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="section-title">Project request</h2><p className="mt-1 text-xs text-muted">{project.title}</p></div><Button size="sm" variant="ghost" onClick={() => request.trim() && request !== portalRequest ? setConfirmSample(true) : loadSample()} disabled={analysing}><WandSparkles size={14} />Load sample</Button></div>
         <label htmlFor="project-request" className="sr-only">Project request text</label>
-        <div className={`request-editor-wrap ${error ? 'invalid' : ''}`}><TextArea id="project-request" className="request-editor" placeholder="Paste the client’s request here… What are they asking for? What have they already decided? What still feels open?" value={request} onChange={e => { updateProject(project.id, { request: e.target.value }); if (error) setError('') }} maxLength={MAX + 1} aria-describedby="request-count request-help" aria-invalid={!!error} disabled={analysing} /><div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3"><span id="request-help" className="text-[11px] text-faint">Plain text · Original wording preserved</span><span id="request-count" className={`text-[11px] tabular-nums ${request.length > MAX ? 'text-red-500' : 'text-muted'}`}>{request.length.toLocaleString()} / {MAX.toLocaleString()}</span></div></div>
+        <div className={`request-editor-wrap ${error ? 'invalid' : ''}`}><TextArea id="project-request" className="request-editor" placeholder="Paste the client’s request here… What are they asking for? What have they already decided? What still feels open?" value={request} onChange={e => { updateProject(project.id, { request: e.target.value, analysisProvider: null }); if (error) setError('') }} maxLength={MAX + 1} aria-describedby="request-count request-help" aria-invalid={!!error} disabled={analysing} /><div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3"><span id="request-help" className="text-[11px] text-faint">Plain text · Original wording preserved</span><span id="request-count" className={`text-[11px] tabular-nums ${request.length > MAX ? 'text-red-500' : 'text-muted'}`}>{request.length.toLocaleString()} / {MAX.toLocaleString()}</span></div></div>
         {error && <p className="field-error mt-3" role="alert">{error}</p>}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><Button variant="ghost" onClick={() => setConfirmClear(true)} disabled={!request || analysing}><Trash2 size={15} />Clear request</Button><Button variant="primary" onClick={runAnalysis} loading={analysing} disabled={analysing}>{!analysing && <Sparkles size={16} />}{analysing ? 'Analysing request…' : 'Analyse request'}{!analysing && <ArrowRight size={15} />}</Button></div>
         <div className="note-box mt-5"><ShieldCheck size={16} aria-hidden /><p>{geminiConfigured ? <><strong>Gemini is enabled on the server.</strong> This request is sent to Google Gemini for analysis; the API key stays on the server and is never sent to this browser. Review editable findings before sharing.</> : <><strong>Seeded sample and rule-based fallback.</strong> The portal example uses curated database findings; other requests use server rules until a Gemini key is configured.</>}</p></div>

@@ -60,7 +60,7 @@ export function Dashboard() {
         <h1 className="hero-title">Good projects start<br className="hidden sm:block" /> with a clear brief.</h1>
         <p className="hero-copy">Turn scattered requests into shared understanding. Capture the ask, spot the gaps, and build a brief your client can say yes to.</p>
         <div className="mt-7 flex flex-wrap gap-3"><Button variant="primary" onClick={() => openNewBrief()}><Plus size={17} />New project brief</Button><Button onClick={() => openNewBrief('portal')}><Sparkles size={16} />Explore a sample</Button></div>
-        <p className="mt-5 flex items-center gap-1.5 text-[11px] text-faint"><CheckCircle2 size={13} aria-hidden />No setup. No guesswork hidden as fact.</p>
+        <ol aria-label="BriefReady workflow" className="mt-6 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-muted"><li className="rounded-full border border-line bg-white/75 px-3 py-1.5">01 · Request</li><ArrowRight size={13} aria-hidden /><li className="rounded-full border border-line bg-white/75 px-3 py-1.5">02 · Analysis</li><ArrowRight size={13} aria-hidden /><li className="rounded-full border border-line bg-white/75 px-3 py-1.5">03 · Brief</li><ArrowRight size={13} aria-hidden /><li className="rounded-full border border-line bg-white/75 px-3 py-1.5">04 · Questions</li></ol>
       </div>
       <div className="hero-art" aria-hidden>
         <div className="art-doc">

@@ -45,7 +45,7 @@ export interface Project {
   sections: BriefSections
   deliverables: Deliverable[]
   questions: ClarificationQuestion[]
-  analysisProvider?: 'gemini' | 'rules' | 'seeded'
+  analysisProvider?: 'gemini' | 'rules' | 'seeded' | null
 }
 
 export interface SampleTemplate {
